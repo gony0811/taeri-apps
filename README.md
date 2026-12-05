@@ -15,6 +15,7 @@
   - 손가락·Apple Pencil·마우스 지원, 필압이 있으면 선 굵기에 반영돼요
   - 레이어·되돌리기/다시 실행·도화지 색·채우기·확대/이동
   - 그리는 내용은 자동 저장되고, **저장**으로 사진 앨범·공유로 보낼 수 있어요
+  - 홈 타일 아이콘: `Assets.xcassets/PlayDrawing.imageset` (반짝이는 연필+색 낙서)
 
 ## 실행 (Swift Playgrounds)
 1. `TaeriApps.swiftpm` 폴더를 압축해서 iPad의 **파일** 앱에 넣고 압축을 풀어요.
