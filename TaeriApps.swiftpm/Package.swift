@@ -31,6 +31,9 @@ let package = Package(
                 .portrait,
                 .portraitUpsideDown
             ],
+            capabilities: [
+                .photoLibraryAdd(purposeString: "그린 그림을 사진 앨범에 저장해요.")
+            ],
             appCategory: .kidsGames
         )
     ],

@@ -118,7 +118,8 @@ struct DrawingDoc: Codable, Equatable {
 private enum DrawCommand {
     case stroke(UUID, DrawStroke)
     case unstroke(UUID, DrawStroke, Int)
-    case raster(UUID, old: Data?, new: Data?)
+    /// bakedStrokes: 채우기처럼 선을 래스터에 구웠을 때, 실행 취소로 되돌릴 선들
+    case raster(UUID, old: Data?, new: Data?, bakedStrokes: [DrawStroke]?)
     case addLayer(DrawLayer, Int)
     case removeLayer(DrawLayer, Int)
     case moveLayer(Int, Int)
@@ -278,7 +279,7 @@ final class DrawingStore: ObservableObject {
             let prev = layer.rasterPNG
             layer.rasterPNG = punched
             doc.layers[activeLayerIndex] = layer
-            push(.raster(layer.id, old: prev, new: punched))
+            push(.raster(layer.id, old: prev, new: punched, bakedStrokes: nil))
         }
     }
 
@@ -296,11 +297,14 @@ final class DrawingStore: ObservableObject {
             colorHex: color,
             opacity: opacity
         ) else { return }
-        let prev = activeLayer.rasterPNG
+        let prevRaster = activeLayer.rasterPNG
+        let prevStrokes = activeLayer.strokes
         var layer = activeLayer
+        // 선은 래스터에 이미 들어갔으니 비워서 두 번 그려지지 않게 해요
         layer.rasterPNG = filled
+        layer.strokes = []
         doc.layers[activeLayerIndex] = layer
-        push(.raster(layer.id, old: prev, new: filled))
+        push(.raster(layer.id, old: prevRaster, new: filled, bakedStrokes: prevStrokes))
         scheduleSave()
         click()
     }
@@ -425,9 +429,12 @@ final class DrawingStore: ObservableObject {
             guard let i = doc.layers.firstIndex(where: { $0.id == lid }) else { return }
             let at = min(idx, doc.layers[i].strokes.count)
             doc.layers[i].strokes.insert(stroke, at: at)
-        case let .raster(lid, old, _):
+        case let .raster(lid, old, _, bakedStrokes):
             guard let i = doc.layers.firstIndex(where: { $0.id == lid }) else { return }
             doc.layers[i].rasterPNG = old
+            if let bakedStrokes {
+                doc.layers[i].strokes = bakedStrokes
+            }
         case let .addLayer(_, idx):
             if doc.layers.indices.contains(idx) {
                 doc.layers.remove(at: idx)
@@ -460,9 +467,12 @@ final class DrawingStore: ObservableObject {
         case let .unstroke(lid, stroke, _):
             guard let i = doc.layers.firstIndex(where: { $0.id == lid }) else { return }
             doc.layers[i].strokes.removeAll { $0.id == stroke.id }
-        case let .raster(lid, _, new):
+        case let .raster(lid, _, new, bakedStrokes):
             guard let i = doc.layers.firstIndex(where: { $0.id == lid }) else { return }
             doc.layers[i].rasterPNG = new
+            if bakedStrokes != nil {
+                doc.layers[i].strokes = []
+            }
         case let .addLayer(layer, idx):
             let at = min(idx, doc.layers.count)
             doc.layers.insert(layer, at: at)
@@ -688,7 +698,11 @@ enum DrawingRenderer {
         let fillUI = uiColor(colorHex, alpha: opacity)
         var fr: CGFloat = 0, fg: CGFloat = 0, fb: CGFloat = 0, fa: CGFloat = 0
         fillUI.getRed(&fr, green: &fg, blue: &fb, alpha: &fa)
-        let nr = UInt8(fr * 255), ng = UInt8(fg * 255), nb = UInt8(fb * 255), na = UInt8(fa * 255)
+        // premultipliedLast 비트맵이므로 RGB에 알파를 곱해요
+        let na = UInt8((fa * 255).rounded())
+        let nr = UInt8((fr * fa * 255).rounded())
+        let ng = UInt8((fg * fa * 255).rounded())
+        let nb = UInt8((fb * fa * 255).rounded())
         if target.0 == nr && target.1 == ng && target.2 == nb && target.3 == na { return nil }
 
         // 비슷한 투명/색이면 채움 (허용 오차)

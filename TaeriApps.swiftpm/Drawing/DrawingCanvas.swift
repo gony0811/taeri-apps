@@ -168,7 +168,8 @@ struct DrawingTouchView: UIViewRepresentable {
         }
 
         func touchesBegan(_ touches: Set<UITouch>, in view: DrawingTouchUIView) {
-            if touches.count + view.trackedCount > 1 {
+            // activeTouches 에 이미 들어온 뒤라, 두 손가락 이상이면 그리기를 멈추고 확대·이동만 해요
+            if view.trackedCount > 1 {
                 cancelDraw()
                 return
             }
