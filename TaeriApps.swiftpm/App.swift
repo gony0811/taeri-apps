@@ -13,6 +13,7 @@ struct TaeriAppsApp: App {
 enum PlayKind: String, CaseIterable, Identifiable {
     case coloring
     case seek
+    case drawing
 
     var id: String { rawValue }
 
@@ -20,6 +21,7 @@ enum PlayKind: String, CaseIterable, Identifiable {
         switch self {
         case .coloring: return "색칠공부"
         case .seek: return "숨은그림 찾기"
+        case .drawing: return "그림 그리기"
         }
     }
 
@@ -27,6 +29,7 @@ enum PlayKind: String, CaseIterable, Identifiable {
         switch self {
         case .coloring: return "색연필로 쓱쓱 칠해요"
         case .seek: return "큰 그림 속에서 친구들을 찾아요"
+        case .drawing: return "빈 도화지에 맘껏 그려요"
         }
     }
 
@@ -34,6 +37,7 @@ enum PlayKind: String, CaseIterable, Identifiable {
         switch self {
         case .coloring: return "paintpalette.fill"
         case .seek: return "magnifyingglass"
+        case .drawing: return "paintbrush.pointed.fill"
         }
     }
 
@@ -41,6 +45,7 @@ enum PlayKind: String, CaseIterable, Identifiable {
         switch self {
         case .coloring: return Color(hex: "#e8453c")
         case .seek: return Color(hex: "#3f8fd2")
+        case .drawing: return Color(hex: "#e8a317")
         }
     }
 
@@ -48,6 +53,7 @@ enum PlayKind: String, CaseIterable, Identifiable {
         switch self {
         case .coloring: return Color(hex: "#b5302a")
         case .seek: return Color(hex: "#2b6ea8")
+        case .drawing: return Color(hex: "#c4840f")
         }
     }
 }
@@ -69,6 +75,9 @@ struct RootView: View {
                     .transition(.opacity)
             case .seek:
                 SeekView()
+                    .transition(.opacity)
+            case .drawing:
+                DrawingView()
                     .transition(.opacity)
             }
         }
@@ -132,9 +141,14 @@ struct HomeView: View {
                         PlayTile(kind: kind) { open(kind) }
                     }
                     if wide {
-                        HStack(spacing: 32) { tiles }
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 28) { tiles }
+                                .padding(.horizontal, 8)
+                        }
                     } else {
-                        VStack(spacing: 28) { tiles }
+                        ScrollView(showsIndicators: false) {
+                            VStack(spacing: 24) { tiles }
+                        }
                     }
                 }
                 .padding(32)

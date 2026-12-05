@@ -11,6 +11,10 @@
   - 사람·동물을 누르면 폴짝 뛰어요
   - 아래 목록에서 그림을 누르면 힌트가 나오고, **어디쯤?** 을 누르면 그쪽으로 데려가 주황 동그라미로 알려 줘요
   - 찾은 것은 빨간 동그라미로 표시되고 자동 저장돼요. 다 찾으면 축하 화면이 나와요
+- **그림 그리기** — 빈 도화지에 연필·브러시·마커·크레용으로 자유롭게 그려요 (`TaeriApps.swiftpm/Drawing/`).
+  - 손가락·Apple Pencil·마우스 지원, 필압이 있으면 선 굵기에 반영돼요
+  - 레이어·되돌리기/다시 실행·도화지 색·채우기·확대/이동
+  - 그리는 내용은 자동 저장되고, **저장**으로 사진 앨범·공유로 보낼 수 있어요
 
 ## 실행 (Swift Playgrounds)
 1. `TaeriApps.swiftpm` 폴더를 압축해서 iPad의 **파일** 앱에 넣고 압축을 풀어요.
@@ -21,5 +25,6 @@ Mac에서는 Xcode로 `TaeriApps.swiftpm`을 열어 실행할 수 있어요.
 ## 고치는 곳
 - 새 놀이 추가: `App.swift`의 `PlayKind`에 한 줄 + `RootView`에 화면 연결
 - 새 장소 추가: `Seek/SeekScenes.swift`에 함수를 만들고 `all`에 추가
+- 그림 그리기 도구·저장: `Drawing/DrawingStore.swift`, 화면은 `Drawing/DrawingView.swift`
 - 색칠 그림을 바꿨다면: taeri-coloring에서 `node tools/make-swift-pictures.js` 실행 후
   생긴 `PictureData.swift`를 `TaeriApps.swiftpm/Coloring/`에도 복사해요
