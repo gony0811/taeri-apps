@@ -37,7 +37,15 @@ enum PlayKind: String, CaseIterable, Identifiable {
         switch self {
         case .coloring: return "paintpalette.fill"
         case .seek: return "magnifyingglass"
-        case .drawing: return "paintbrush.pointed.fill"
+        case .drawing: return "paintbrush.pointed.fill" // 에셋 없을 때 대비
+        }
+    }
+
+    /// 커스텀 타일 아이콘 에셋 이름. 있으면 SF Symbol 대신 써요.
+    var tileImage: String? {
+        switch self {
+        case .drawing: return "PlayDrawing"
+        default: return nil
         }
     }
 
@@ -166,9 +174,18 @@ struct PlayTile: View {
             VStack(spacing: 16) {
                 ZStack {
                     Circle().fill(Color.white.opacity(0.95))
-                    Image(systemName: kind.symbol)
-                        .font(.system(size: 64, weight: .bold))
-                        .foregroundColor(kind.color)
+                    if let name = kind.tileImage {
+                        Image(name)
+                            .resizable()
+                            .interpolation(.high)
+                            .scaledToFit()
+                            .padding(18)
+                            .accessibilityHidden(true)
+                    } else {
+                        Image(systemName: kind.symbol)
+                            .font(.system(size: 64, weight: .bold))
+                            .foregroundColor(kind.color)
+                    }
                 }
                 .frame(width: 130, height: 130)
                 Text(kind.title)
