@@ -92,6 +92,14 @@ enum HideKind {
     case snowPile(CGFloat)
     case gift(Color)
     case igloo
+    /// 보물 상자 (바닷가·놀이공원)
+    case chest
+    /// 큰 조개 (바닷가)
+    case shell(CGFloat)
+    /// 건초 더미 (농장)
+    case hay
+    /// 무대 커튼 (놀이공원)
+    case curtain(Color)
 }
 
 struct HideArt {
@@ -135,6 +143,25 @@ struct HideArt {
         case .igloo:
             return HideArt(closed: Draw.igloo(open: false), back: Draw.igloo(open: true),
                            front: { _, _ in }, size: CGSize(width: 124, height: 72), occ: pt(0, 2))
+        case .chest:
+            let closed = Draw.chest(open: false)
+            let open = Draw.chest(open: true)
+            return HideArt(closed: { ctx, t in closed.back(ctx, t); closed.front(ctx, t) },
+                           back: open.back, front: open.front, size: CGSize(width: 64, height: 48), occ: pt(0, -12))
+        case let .shell(w):
+            let closed = Draw.giantShell(w, open: false)
+            let open = Draw.giantShell(w, open: true)
+            return HideArt(closed: closed.art, back: open.art, front: { _, _ in },
+                           size: closed.size, occ: pt(0, -w * 0.12))
+        case .hay:
+            let closed = Draw.hayBale(open: false)
+            let open = Draw.hayBale(open: true)
+            return HideArt(closed: closed.art, back: open.art, front: { _, _ in },
+                           size: closed.size, occ: pt(0, -6))
+        case let .curtain(c):
+            return HideArt(closed: Draw.stageCurtain(c, open: false),
+                           back: Draw.stageCurtain(c, open: true),
+                           front: { _, _ in }, size: CGSize(width: 110, height: 90), occ: pt(0, -4))
         }
     }
 }
@@ -169,6 +196,10 @@ enum Layer {
 struct SeekScene: Identifiable {
     let id: String
     let title: String
+    /// 장소 고르기 카드에 보이는 한 줄 소개
+    let blurb: String
+    /// 1 = 아주 쉬움 … 3 = 조금 더 찾아보기 (아이용 단계 표기)
+    let difficulty: Int
     let size: CGSize
     let start: CGPoint
     let background: (GraphicsContext, Double, CGRect) -> Void
@@ -263,7 +294,7 @@ final class SceneBuilder {
         }
     }
 
-    func build(id: String, title: String, start: CGPoint,
+    func build(id: String, title: String, blurb: String, difficulty: Int = 1, start: CGPoint,
                background: @escaping (GraphicsContext, Double, CGRect) -> Void,
                overlay: ((GraphicsContext, Double, CGRect) -> Void)? = nil) -> SeekScene {
         var items: [(CGFloat, Layer)] = []
@@ -273,7 +304,8 @@ final class SceneBuilder {
         let order = items.enumerated().sorted { a, b in
             a.element.0 == b.element.0 ? a.offset < b.offset : a.element.0 < b.element.0
         }.map { $0.element.1 }
-        return SeekScene(id: id, title: title, size: size, start: start, background: background, overlay: overlay,
+        return SeekScene(id: id, title: title, blurb: blurb, difficulty: difficulty, size: size, start: start,
+                         background: background, overlay: overlay,
                          sprites: sprites, hideouts: hideouts, targets: targets, order: order)
     }
 }
@@ -313,6 +345,11 @@ final class SeekStore: ObservableObject {
         }
         let last = d.string(forKey: lastKey)
         sceneIndex = scenes.firstIndex { $0.id == last } ?? 0
+        // 시험용: defaults write … seek-show-picker -bool true
+        if d.bool(forKey: "seek-show-picker") {
+            showPicker = true
+            d.set(false, forKey: "seek-show-picker")
+        }
         openFoundHideouts()
     }
 

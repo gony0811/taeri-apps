@@ -1081,4 +1081,347 @@ enum Draw {
             ctx.blob(Sh.circle(-4, top + 14, 3.8), Pal.c("#6f4a2d"), 1.4)
         }
     }
+
+    // MARK: - 바닷가 · 농장 · 놀이공원 · 우주
+
+    static func fish(_ col: Color) -> Figure {
+        Figure(56, 28) { ctx, t in
+            let flap = CGFloat(sin(t * 4)) * 3
+            ctx.blob(Sh.oval(2, -12, 20, 10), col)
+            ctx.blob(Sh.poly([pt(-18, -12), pt(-28, -12 - flap), pt(-28, -12 + flap)]), col, 1.6)
+            ctx.blob(Sh.poly([pt(10, -20), pt(16, -28), pt(18, -18)]), col, 1.4)
+            ctx.paint(Sh.circle(14, -14, 2.2), .white)
+            ctx.paint(Sh.circle(14.6, -14, 1.1), .seekInk)
+            ctx.ink(Sh.seg(20, -10, 26, -8), 1.4, Pal.orange)
+        }
+    }
+
+    static func crab(_ col: Color = Pal.red) -> Figure {
+        Figure(54, 32) { ctx, t in
+            let claw = CGFloat(sin(t * 3)) * 2
+            ctx.limb(Sh.curve(-10, -8, -22, -18 + claw, -28, -10), col, 3.2)
+            ctx.limb(Sh.curve(10, -8, 22, -18 - claw, 28, -10), col, 3.2)
+            ctx.blob(Sh.circle(-28, -10, 5), col, 1.5)
+            ctx.blob(Sh.circle(28, -10, 5), col, 1.5)
+            for i in 0..<3 {
+                let x = -8 + CGFloat(i) * 8
+                ctx.limb(Sh.seg(x, -4, x - 4, 2), col, 2.4)
+                ctx.limb(Sh.seg(x, -4, x + 4, 2), col, 2.4)
+            }
+            ctx.blob(Sh.oval(0, -12, 16, 10), col)
+            ctx.paint(Sh.circle(-5, -14, 1.6), .seekInk)
+            ctx.paint(Sh.circle(5, -14, 1.6), .seekInk)
+        }
+    }
+
+    static func starfish(_ col: Color = Pal.orange) -> Figure {
+        Figure(40, 40) { ctx, _ in
+            ctx.blob(Sh.star(0, -18, 18, 8), col)
+            ctx.paint(Sh.circle(-4, -20, 1.4), .seekInk)
+            ctx.paint(Sh.circle(4, -20, 1.4), .seekInk)
+            ctx.ink(Sh.smile(0, -16, 3), 1.2)
+        }
+    }
+
+    static func seagull() -> Figure {
+        Figure(48, 28) { ctx, t in
+            let flap = CGFloat(sin(t * 5)) * 5
+            ctx.limb(Sh.curve(-4, -14, -18, -22 - flap, -30, -12), .white, 3.2)
+            ctx.limb(Sh.curve(4, -14, 18, -22 + flap, 30, -12), .white, 3.2)
+            ctx.blob(Sh.oval(0, -12, 10, 7), .white)
+            ctx.blob(Sh.circle(8, -16, 5), .white, 1.5)
+            ctx.paint(Sh.circle(9.5, -17, 1.1), .seekInk)
+            ctx.blob(Sh.poly([pt(12, -15), pt(20, -13), pt(12, -12)]), Pal.orange, 1.2)
+        }
+    }
+
+    static func lighthouse() -> Figure {
+        Figure(70, 160) { ctx, t in
+            let glow = 0.55 + 0.35 * CGFloat((sin(t * 2) + 1) / 2)
+            ctx.blob(Sh.poly([pt(-28, 0), pt(-18, -110), pt(18, -110), pt(28, 0)]), Pal.c("#f4efe4"))
+            ctx.paint(Sh.rect(-18, -70, 36, 12), Pal.red)
+            ctx.paint(Sh.rect(-18, -40, 36, 12), Pal.red)
+            ctx.blob(Sh.rect(-24, -122, 48, 16, 3), Pal.c("#d8dde6"))
+            ctx.blob(Sh.poly([pt(-28, -122), pt(0, -148), pt(28, -122)]), Pal.red)
+            ctx.paint(Sh.circle(0, -114, 8), Pal.yellow.opacity(glow))
+            ctx.ink(Sh.circle(0, -114, 8), 1.6, Pal.orange.opacity(0.7))
+        }
+    }
+
+    static func sandcastle() -> Figure {
+        Figure(90, 70) { ctx, _ in
+            let s = Pal.c("#e8d39a")
+            ctx.blob(Sh.rect(-30, -36, 60, 36, 4), s)
+            ctx.blob(Sh.rect(-42, -28, 18, 28, 3), s)
+            ctx.blob(Sh.rect(24, -28, 18, 28, 3), s)
+            ctx.blob(Sh.rect(-12, -58, 24, 26, 3), s)
+            for x in [-36, -6, 12, 30] as [CGFloat] {
+                ctx.blob(Sh.poly([pt(x, -28), pt(x + 6, -38), pt(x + 12, -28)]), s, 1.4)
+            }
+            ctx.blob(Sh.rect(-6, -24, 12, 16, 2), Pal.c("#c9b07a"), 1.4)
+            ctx.blob(Sh.circle(0, -64, 4), Pal.red, 1.3)
+        }
+    }
+
+    static func surfboard(_ col: Color) -> Figure {
+        Figure(28, 70) { ctx, _ in
+            ctx.blob(Sh.oval(0, -34, 10, 32), col)
+            ctx.paint(Sh.rect(-2, -50, 4, 30), .white.opacity(0.7))
+        }
+    }
+
+    static func cow() -> Figure {
+        Figure(72, 52) { ctx, _ in
+            ctx.blob(Sh.oval(-18, -6, 8, 5), Pal.c("#f5f5f5"))
+            ctx.blob(Sh.oval(14, -6, 8, 5), Pal.c("#f5f5f5"))
+            ctx.blob(Sh.oval(0, -22, 24, 16), .white)
+            ctx.blob(Sh.oval(-8, -28, 8, 6), Pal.c("#3a3330"), 1.5)
+            ctx.blob(Sh.oval(10, -18, 7, 5), Pal.c("#3a3330"), 1.5)
+            ctx.blob(Sh.circle(-18, -40, 5), .white, 1.5)
+            ctx.blob(Sh.circle(10, -40, 5), .white, 1.5)
+            ctx.blob(Sh.oval(-4, -36, 16, 12), .white)
+            ctx.blob(Sh.oval(-4, -32, 8, 5), Pal.pink, 1.4)
+            ctx.paint(Sh.circle(-10, -38, 1.4), .seekInk)
+            ctx.paint(Sh.circle(2, -38, 1.4), .seekInk)
+            ctx.limb(Sh.curve(20, -24, 34, -20, 30, -8), Pal.c("#f5f5f5"), 3)
+        }
+    }
+
+    static func chicken() -> Figure {
+        Figure(40, 42) { ctx, t in
+            let bob = CGFloat(sin(t * 3)) * 1.5
+            ctx.blob(Sh.oval(0, -14 + bob, 12, 10), .white)
+            ctx.blob(Sh.circle(8, -28 + bob, 8), .white)
+            ctx.blob(Sh.poly([pt(6, -34 + bob), pt(10, -42 + bob), pt(14, -34 + bob)]), Pal.red, 1.3)
+            ctx.blob(Sh.poly([pt(14, -28 + bob), pt(22, -26 + bob), pt(14, -24 + bob)]), Pal.orange, 1.2)
+            ctx.paint(Sh.circle(10, -29 + bob, 1.3), .seekInk)
+            ctx.limb(Sh.seg(-4, -6, -4, 0), Pal.orange, 2)
+            ctx.limb(Sh.seg(4, -6, 4, 0), Pal.orange, 2)
+        }
+    }
+
+    static func pig() -> Figure {
+        Figure(54, 40) { ctx, _ in
+            let pink = Pal.c("#f4a7b9")
+            ctx.blob(Sh.oval(-14, -4, 6, 4), pink)
+            ctx.blob(Sh.oval(12, -4, 6, 4), pink)
+            ctx.blob(Sh.oval(0, -18, 20, 14), pink)
+            ctx.blob(Sh.circle(-16, -26, 5), pink, 1.5)
+            ctx.blob(Sh.circle(10, -28, 9), pink)
+            ctx.blob(Sh.oval(12, -24, 6, 4), Pal.pink, 1.3)
+            ctx.paint(Sh.circle(9, -30, 1.3), .seekInk)
+            ctx.paint(Sh.circle(14, -30, 1.3), .seekInk)
+            ctx.limb(Sh.curve(18, -18, 28, -10, 24, -4), pink, 2.8)
+        }
+    }
+
+    static func tractor(_ col: Color) -> Figure {
+        Figure(90, 54) { ctx, _ in
+            ctx.blob(Sh.circle(-22, -12, 14), Pal.c("#3a3330"))
+            ctx.blob(Sh.circle(-22, -12, 7), Pal.stone)
+            ctx.blob(Sh.circle(22, -8, 10), Pal.c("#3a3330"))
+            ctx.blob(Sh.circle(22, -8, 5), Pal.stone)
+            ctx.blob(Sh.rect(-8, -28, 40, 18, 4), col)
+            ctx.blob(Sh.rect(8, -46, 22, 20, 3), col)
+            ctx.blob(Sh.rect(12, -42, 12, 10, 2), Pal.c("#bfe0f5"), 1.4)
+            ctx.blob(Sh.rect(-28, -24, 18, 10, 2), Pal.yellow, 1.5)
+        }
+    }
+
+    static func barn() -> Figure {
+        Figure(160, 120) { ctx, _ in
+            ctx.blob(Sh.rect(-70, -70, 140, 70, 4), Pal.red)
+            ctx.blob(Sh.poly([pt(-78, -70), pt(0, -118), pt(78, -70)]), Pal.c("#f4efe4"))
+            ctx.blob(Sh.rect(-18, -40, 36, 40, 2), Pal.wood)
+            ctx.ink(Sh.seg(0, -40, 0, 0), 2, Pal.woodDark)
+            ctx.blob(Sh.rect(-50, -55, 18, 16, 2), Pal.c("#bfe0f5"), 1.4)
+            ctx.blob(Sh.rect(32, -55, 18, 16, 2), Pal.c("#bfe0f5"), 1.4)
+        }
+    }
+
+    static func windmill() -> Figure {
+        Figure(80, 140) { ctx, t in
+            ctx.blob(Sh.poly([pt(-16, 0), pt(-8, -100), pt(8, -100), pt(16, 0)]), Pal.c("#efe2a8"))
+            ctx.blob(Sh.circle(0, -100, 8), Pal.wood)
+            var arm = ctx.moved(0, -100)
+            arm.rotate(by: .radians(t * 0.8))
+            for i in 0..<4 {
+                var a = arm
+                a.rotate(by: .degrees(Double(i) * 90))
+                a.blob(Sh.rect(-4, -52, 8, 52, 2), .white, 1.5)
+            }
+        }
+    }
+
+    static func ferrisCabin(_ col: Color) -> Figure {
+        Figure(36, 40) { ctx, _ in
+            ctx.blob(Sh.rect(-14, -32, 28, 24, 4), col)
+            ctx.blob(Sh.rect(-10, -28, 20, 12, 2), Pal.c("#bfe0f5"), 1.3)
+            ctx.limb(Sh.seg(0, -32, 0, -40), Pal.stone, 2.4)
+        }
+    }
+
+    static func balloonCart(_ col: Color) -> Figure {
+        Figure(70, 70) { ctx, t in
+            let bob = CGFloat(sin(t * 2)) * 3
+            ctx.blob(Sh.rect(-22, -22, 44, 22, 4), Pal.wood)
+            ctx.blob(Sh.circle(-16, -4, 7), Pal.c("#3a3330"))
+            ctx.blob(Sh.circle(16, -4, 7), Pal.c("#3a3330"))
+            for (i, c) in [col, Pal.yellow, Pal.blue, Pal.pink].enumerated() {
+                let x = -18 + CGFloat(i) * 12
+                ctx.blob(Sh.circle(x, -48 + bob, 9), c)
+                ctx.ink(Sh.seg(x, -40 + bob, 0, -22), 1.2, .seekInk)
+            }
+        }
+    }
+
+    static func cottonCandy() -> Figure {
+        Figure(36, 52) { ctx, _ in
+            ctx.limb(Sh.seg(0, 0, 0, -28), Pal.wood, 3)
+            ctx.merged([Sh.circle(-6, -38, 12), Sh.circle(6, -40, 11), Sh.circle(0, -48, 10)], Pal.pink, 1.8)
+        }
+    }
+
+    static func rocket() -> Figure {
+        Figure(56, 100) { ctx, t in
+            let flame = 8 + CGFloat(sin(t * 8)) * 4
+            ctx.blob(Sh.poly([pt(-16, -20), pt(-16, -70), pt(0, -96), pt(16, -70), pt(16, -20)]), Pal.c("#f4efe4"))
+            ctx.blob(Sh.poly([pt(-16, -50), pt(-28, -28), pt(-16, -28)]), Pal.red, 1.5)
+            ctx.blob(Sh.poly([pt(16, -50), pt(28, -28), pt(16, -28)]), Pal.red, 1.5)
+            ctx.blob(Sh.circle(0, -62, 8), Pal.c("#9fd3ea"), 1.5)
+            ctx.paint(Sh.rect(-16, -20, 32, 12), Pal.red)
+            ctx.blob(Sh.poly([pt(-10, -8), pt(0, flame), pt(10, -8)]), Pal.orange, 1.4)
+            ctx.blob(Sh.poly([pt(-5, -8), pt(0, flame * 0.6), pt(5, -8)]), Pal.yellow, 1.2)
+        }
+    }
+
+    static func planet(_ col: Color, ring: Bool = false) -> Figure {
+        Figure(ring ? 70 : 48, ring ? 50 : 48) { ctx, _ in
+            if ring {
+                ctx.ink(Sh.oval(0, -24, 32, 8), 3, Pal.c("#d7c39a"))
+            }
+            ctx.blob(Sh.circle(0, -24, 20), col)
+            ctx.paint(Sh.circle(-6, -28, 5), col.opacity(0.55))
+            ctx.paint(Sh.circle(8, -18, 4), .white.opacity(0.35))
+        }
+    }
+
+    static func alien() -> Figure {
+        Figure(40, 52) { ctx, t in
+            let blink = sin(t * 2) > 0.85
+            let g = Pal.c("#8bc34a")
+            ctx.limb(Sh.seg(-8, -8, -14, 0), g, 2.6)
+            ctx.limb(Sh.seg(8, -8, 14, 0), g, 2.6)
+            ctx.blob(Sh.oval(0, -18, 12, 14), g)
+            ctx.blob(Sh.circle(0, -40, 12), g)
+            ctx.limb(Sh.seg(-8, -48, -14, -58), g, 2)
+            ctx.limb(Sh.seg(8, -48, 14, -58), g, 2)
+            if blink {
+                ctx.ink(Sh.seg(-5, -42, -1, -42), 1.6)
+                ctx.ink(Sh.seg(1, -42, 5, -42), 1.6)
+            } else {
+                ctx.blob(Sh.oval(-4, -42, 4, 5), .white, 1.2)
+                ctx.blob(Sh.oval(4, -42, 4, 5), .white, 1.2)
+                ctx.paint(Sh.circle(-4, -42, 1.5), .seekInk)
+                ctx.paint(Sh.circle(4, -42, 1.5), .seekInk)
+            }
+        }
+    }
+
+    static func satellite() -> Figure {
+        Figure(64, 36) { ctx, t in
+            let spin = CGFloat(sin(t)) * 2
+            ctx.blob(Sh.rect(-10, -22, 20, 16, 3), Pal.stone)
+            ctx.blob(Sh.rect(-28 + spin, -20, 14, 12, 2), Pal.blue)
+            ctx.blob(Sh.rect(14 - spin, -20, 14, 12, 2), Pal.blue)
+            ctx.blob(Sh.circle(0, -14, 4), Pal.yellow, 1.3)
+        }
+    }
+
+    static func astronaut() -> Figure {
+        Figure(40, 58) { ctx, _ in
+            ctx.blob(Sh.oval(0, -18, 12, 16), .white)
+            ctx.blob(Sh.circle(0, -42, 12), .white)
+            ctx.blob(Sh.oval(0, -42, 8, 7), Pal.c("#9fd3ea"), 1.5)
+            ctx.blob(Sh.rect(-14, -22, 8, 12, 2), .white, 1.4)
+            ctx.blob(Sh.rect(6, -22, 8, 12, 2), .white, 1.4)
+            ctx.paint(Sh.circle(0, -20, 3), Pal.orange)
+        }
+    }
+
+    static func chest(open: Bool) -> (back: Art, front: Art) {
+        let wood = Pal.c("#a0704a")
+        let back: Art = { ctx, _ in
+            ctx.blob(Sh.rect(-28, -28, 56, 28, 4), wood)
+            if open {
+                ctx.paint(Sh.oval(0, -20, 14, 8), Pal.yellow.opacity(0.85))
+            }
+        }
+        let front: Art = { ctx, _ in
+            if open {
+                var lid = ctx
+                lid.translateBy(x: 0, y: -28)
+                lid.rotate(by: .degrees(-70))
+                lid.blob(Sh.rect(-28, -14, 56, 14, 3), Pal.c("#c08a5a"))
+                lid.paint(Sh.rect(-4, -10, 8, 8), Pal.yellow)
+            } else {
+                ctx.blob(Sh.rect(-28, -42, 56, 16, 3), Pal.c("#c08a5a"))
+                ctx.paint(Sh.rect(-4, -38, 8, 10), Pal.yellow)
+                ctx.ink(Sh.seg(-28, -28, 28, -28), 2)
+            }
+            ctx.blob(Sh.rect(-28, -28, 56, 28, 4), wood)
+            ctx.paint(Sh.rect(-4, -22, 8, 10), Pal.yellow)
+        }
+        return (back, front)
+    }
+
+    static func giantShell(_ w: CGFloat, open: Bool) -> Figure {
+        let h = w * 0.72
+        return Figure(w, h) { ctx, _ in
+            let c = Pal.c("#f4c4d4")
+            if open {
+                ctx.blob(Sh.dome(0, -4, w * 0.42, h * 0.55), Pal.c("#fff0f5"), 2)
+                ctx.blob(Sh.dome(0, -h * 0.35, w * 0.38, h * 0.4), c, 2)
+            } else {
+                ctx.blob(Sh.dome(0, 0, w * 0.45, h * 0.85), c)
+                ctx.ink(Sh.curve(-w * 0.3, -h * 0.25, 0, -h * 0.7, w * 0.3, -h * 0.25), 1.6, Pal.pink)
+            }
+        }
+    }
+
+    static func hayBale(open: Bool) -> Figure {
+        Figure(80, 48) { ctx, _ in
+            let hay = Pal.c("#e6c86a")
+            if open {
+                ctx.blob(Sh.oval(0, -14, 34, 14), hay)
+                ctx.ink(Sh.seg(-20, -18, 20, -10), 1.5, Pal.c("#c4a36a"))
+                ctx.ink(Sh.seg(-16, -8, 22, -16), 1.5, Pal.c("#c4a36a"))
+            } else {
+                ctx.blob(Sh.oval(0, -18, 36, 18), hay)
+                ctx.ink(Sh.oval(0, -18, 24, 10), 1.6, Pal.c("#c4a36a"))
+                ctx.ink(Sh.seg(-30, -18, 30, -18), 2, Pal.c("#b08968"))
+            }
+        }
+    }
+
+    static func stageCurtain(_ col: Color, open: Bool) -> Art {
+        { ctx, _ in
+            ctx.blob(Sh.rect(-50, -90, 100, 16, 3), Pal.wood)
+            if open {
+                ctx.blob(Sh.rect(-50, -74, 22, 74, 4), col)
+                ctx.blob(Sh.rect(28, -74, 22, 74, 4), col)
+                for i in 0..<3 {
+                    let y = -70 + CGFloat(i) * 18
+                    ctx.ink(Sh.seg(-48, y, -30, y + 8), 1.4, col.opacity(0.7))
+                    ctx.ink(Sh.seg(30, y, 48, y + 8), 1.4, col.opacity(0.7))
+                }
+            } else {
+                ctx.blob(Sh.rect(-50, -74, 100, 74, 4), col)
+                for i in 0..<5 {
+                    let x = -40 + CGFloat(i) * 20
+                    ctx.ink(Sh.curve(x, -74, x + 6, -40, x, 0), 2, Pal.c("#2f2a26").opacity(0.25))
+                }
+            }
+        }
+    }
 }

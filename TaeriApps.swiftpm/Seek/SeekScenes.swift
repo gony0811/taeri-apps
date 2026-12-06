@@ -4,7 +4,19 @@ import SwiftUI
 // 새 장소를 만들려면 아래처럼 SceneBuilder로 목표물 → 숨는 곳 → 꾸밈 순서로 놓고 `all`에 추가해요.
 
 enum SeekScenes {
-    static let all: [SeekScene] = [camp(), town(), winter(), jungleGate(), jungle(), treetop()]
+    /// 쉬운 단계 → 조금 더 찾아보기 순. 새 장소는 `SeekScenesExtra`에 두고 여기에만 끼워 넣어요.
+    static let all: [SeekScene] = [
+        SeekScenesExtra.beach(),
+        SeekScenesExtra.farm(),
+        camp(),
+        SeekScenesExtra.fair(),
+        town(),
+        winter(),
+        jungleGate(),
+        jungle(),
+        treetop(),
+        SeekScenesExtra.space(),
+    ]
 
     // MARK: - 공통 도우미
 
@@ -120,6 +132,15 @@ enum SeekScenes {
         b.hide("bush-snail", .bush(108, Pal.leafDark), at: pt(1620, 1860))
         b.target("snail", "느린 달팽이", "아래쪽 열매 덤불을 눌러 봐요",
                  Sprite(fig: Draw.snail(), pos: .zero), inside: "bush-snail")
+        b.hide("box-camp", .box, at: pt(980, 1180))
+        b.target("campmouse", "상자 속 생쥐", "모닥불 근처 나무 상자를 열어 봐요",
+                 Sprite(fig: Draw.mouse(), pos: .zero), inside: "box-camp")
+        b.target("owl", "밤부엉이", "왼쪽 큰 나무 높은 가지를 봐요",
+                 Sprite(fig: Draw.bird(Pal.c("#8a6a52"), flying: false), pos: pt(260, 702), scale: 1.15, lift: 210))
+        b.target("purpleflag", "보라 깃발 아이", "꽃밭 오른쪽을 천천히 걸어요",
+                 Sprite(fig: Draw.person(look {
+                     $0.top = Pal.c("#4cb07a"); $0.hairStyle = .pigtails; $0.held = .flag(Pal.c("#9b6fd6")); $0.cheeks = true
+                 }, .walk), pos: pt(720, 1680), scale: 0.78, motion: .walk(range: 70, speed: 16)))
 
         // 열어 볼 수 있는 곳 (빈 곳도 있어요)
         b.hide("tent2", .tent(Pal.c("#6a9fd8")), at: pt(1700, 800), decoy: Draw.mouse())
@@ -199,7 +220,7 @@ enum SeekScenes {
         }
         let cloudList: [(CGFloat, CGFloat, CGFloat)] = [(200, 120, 1.2), (900, 200, 0.9), (1600, 110, 1.4), (2300, 230, 1.0), (2900, 150, 0.8)]
 
-        return b.build(id: "camp", title: "숲속 캠핑장", start: pt(1300, 1150), background: { ctx, t, vis in
+        return b.build(id: "camp", title: "숲속 캠핑장", blurb: "텐트·호수·덤불을 열어 보세요", difficulty: 1, start: pt(1300, 1150), background: { ctx, t, vis in
             ctx.fill(Path(CGRect(x: 0, y: 0, width: W, height: 500)),
                      with: .linearGradient(Gradient(colors: [Pal.c("#bfe0f5"), Pal.c("#eef8fb")]), startPoint: .zero, endPoint: pt(0, 500)))
             ctx.blob(Sh.circle(2700, 140, 60), Pal.yellow, 3)
@@ -300,6 +321,15 @@ enum SeekScenes {
         b.hide("box-mouse", .box, at: pt(2100, 1180))
         b.target("boxmouse", "상자 속 생쥐", "가게 앞 나무 상자를 열어 봐요",
                  Sprite(fig: Draw.mouse(), pos: .zero), inside: "box-mouse")
+        b.target("chefhat", "높은 모자 요리사", "분수 오른쪽 가게 앞이에요",
+                 Sprite(fig: Draw.person(look {
+                     $0.top = .white; $0.bottom = Pal.c("#3d5a80"); $0.hat = .chef; $0.held = .book; $0.skin = Pal.skins[2]
+                 }), pos: pt(1980, 1100)))
+        b.hide("door-rabbit", .door(doors[2].1), at: doors[2].0)
+        b.target("doorrabbit", "문 뒤 토끼", "분홍빛 집 문을 열어 봐요",
+                 Sprite(fig: Draw.rabbit(Pal.c("#f4c4d4")), pos: .zero), inside: "door-rabbit")
+        b.target("bluescooter", "파란 자동차", "윗길을 천천히 달려요",
+                 Sprite(fig: Draw.car(Pal.blue), pos: pt(800, 1760), motion: .loop(speed: -42)))
 
         // 열어 볼 수 있는 곳
         b.hide("door1", .door(doors[1].1), at: doors[1].0, decoy: Draw.cat(Pal.c("#4a4a4a")))
@@ -370,7 +400,7 @@ enum SeekScenes {
         var tufts: [CGPoint] = []
         for _ in 0..<70 { tufts.append(pt(b.rng.r(0, W), b.rng.r(1820, H))) }
 
-        return b.build(id: "town", title: "북적북적 시장 마을", start: fountainAt, background: { ctx, t, vis in
+        return b.build(id: "town", title: "북적북적 시장 마을", blurb: "문과 상자 속 친구를 찾아요", difficulty: 2, start: fountainAt, background: { ctx, t, vis in
             ctx.fill(Path(CGRect(x: 0, y: 0, width: W, height: 480)),
                      with: .linearGradient(Gradient(colors: [Pal.c("#bfe0f5"), Pal.c("#eef8fb")]), startPoint: .zero, endPoint: pt(0, 480)))
             clouds(ctx, t, W, cloudList)
@@ -467,6 +497,16 @@ enum SeekScenes {
                  Sprite(fig: Draw.rabbit(.white), pos: .zero, scale: 0.42), inside: "gift-rabbit")
         b.target("scarfedcat", "빨간 목도리 고양이", "순록들보다 왼쪽 눈밭이에요",
                  Sprite(fig: Draw.cat(Pal.c("#d7d7d7"), scarf: Pal.red), pos: pt(1980, 1680), flip: true))
+        b.hide("gift-penguin", .gift(Pal.yellow), at: pt(1720, 1035))
+        b.target("giftpenguin", "선물 속 아기 펭귄", "트리 오른쪽 노란 선물을 열어요",
+                 Sprite(fig: Draw.penguin(scarf: Pal.pink), pos: .zero, scale: 0.55), inside: "gift-penguin")
+        b.target("iceskater", "분홍 목도리 스케이터", "얼음 호수 왼쪽을 빙글빙글",
+                 Sprite(fig: Draw.person(look {
+                     $0.top = Pal.pink; $0.bottom = Pal.c("#3d5a80"); $0.scarf = Pal.pink
+                     $0.hat = .beanie(Pal.c("#9b6fd6")); $0.cheeks = true; $0.hairStyle = .long
+                 }, .walk), pos: pt(1400, 1280), scale: 0.8, motion: .walk(range: 160, speed: 26)))
+        b.target("cabinbird", "오두막 위 파란 새", "왼쪽에서 세 번째 지붕을 봐요",
+                 Sprite(fig: Draw.bird(Pal.blue, flying: false), pos: pt(doors[2].0.x, doors[2].0.y), scale: 1.2, lift: 150))
 
         // 열어 볼 수 있는 곳
         b.hide("door0", .door(doors[0].1), at: doors[0].0, decoy: Draw.cat(Pal.c("#f2a65a"), scarf: Pal.red))
@@ -529,7 +569,7 @@ enum SeekScenes {
         for _ in 0..<700 { flakes.append((b.rng.r(0, W), b.rng.r(0, H), b.rng.r(2.5, 5), b.rng.r(18, 40))) }
         let mountains: [(CGFloat, CGFloat, CGFloat)] = [(300, 260, 360), (900, 200, 300), (1500, 280, 420), (2150, 220, 340), (2750, 250, 380)]
 
-        return b.build(id: "winter", title: "눈 오는 겨울 마을", start: pt(1500, 1150), background: { ctx, t, vis in
+        return b.build(id: "winter", title: "눈 오는 겨울 마을", blurb: "선물·이글루·눈더미를 눌러 봐요", difficulty: 2, start: pt(1500, 1150), background: { ctx, t, vis in
             ctx.fill(Path(CGRect(x: 0, y: 0, width: W, height: 500)),
                      with: .linearGradient(Gradient(colors: [Pal.c("#cfdff0"), Pal.c("#eef4fa")]), startPoint: .zero, endPoint: pt(0, 500)))
             for m in mountains {
@@ -638,7 +678,7 @@ enum SeekScenes {
         }
         let cloudList: [(CGFloat, CGFloat, CGFloat)] = [(240, 120, 1.1), (980, 180, 0.9), (1700, 100, 1.3), (2500, 170, 1.0)]
 
-        return b.build(id: "jungle-gate", title: "정글 입구", start: pt(1400, 1300), background: { ctx, t, vis in
+        return b.build(id: "jungle-gate", title: "정글 입구", blurb: "야자수와 빈터에서 쉬워 보여요", difficulty: 1, start: pt(1400, 1300), background: { ctx, t, vis in
             ctx.fill(Path(CGRect(x: 0, y: 0, width: W, height: 520)),
                      with: .linearGradient(Gradient(colors: [Pal.c("#b7e3f6"), Pal.c("#e7f8e4")]), startPoint: .zero, endPoint: pt(0, 520)))
             clouds(ctx, t, W, cloudList)
@@ -756,7 +796,7 @@ enum SeekScenes {
         let vines: [CGFloat] = [180, 620, 1100, 1540, 1980, 2860]
         let cloudList: [(CGFloat, CGFloat, CGFloat)] = [(300, 90, 1.0), (1200, 150, 1.2), (2100, 80, 0.85)]
 
-        return b.build(id: "jungle", title: "울창한 정글", start: pt(1400, 1400), background: { ctx, t, vis in
+        return b.build(id: "jungle", title: "울창한 정글", blurb: "강과 대나무 숲을 살펴봐요", difficulty: 3, start: pt(1400, 1400), background: { ctx, t, vis in
             ctx.fill(Path(CGRect(x: 0, y: 0, width: W, height: 460)),
                      with: .linearGradient(Gradient(colors: [Pal.c("#9fd4ef"), Pal.c("#d7f0c8")]), startPoint: .zero, endPoint: pt(0, 460)))
             clouds(ctx, t, W, cloudList)
@@ -844,7 +884,7 @@ enum SeekScenes {
         let cloudList: [(CGFloat, CGFloat, CGFloat)] = [(200, 140, 1.2), (900, 220, 0.9), (1600, 110, 1.35), (2400, 200, 1.05)]
         let trunks: [CGFloat] = [160, 520, 900, 1280, 1660, 2040, 2420, 2780]
 
-        return b.build(id: "treetop", title: "나무 위 산책로", start: pt(1500, mid), background: { ctx, t, _ in
+        return b.build(id: "treetop", title: "나무 위 산책로", blurb: "다리 세 층을 오르락내리락", difficulty: 2, start: pt(1500, mid), background: { ctx, t, _ in
             ctx.fill(Path(CGRect(x: 0, y: 0, width: W, height: H)),
                      with: .linearGradient(Gradient(colors: [Pal.c("#b9e2f8"), Pal.c("#e7f6e0")]), startPoint: .zero, endPoint: pt(0, H)))
             clouds(ctx, t, W, cloudList)
