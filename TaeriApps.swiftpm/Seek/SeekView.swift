@@ -483,14 +483,25 @@ struct SeekPicker: View {
                 }
                 .aspectRatio(1.5, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                HStack {
-                    Text(s.title)
-                        .font(seekFont(21, .heavy))
-                        .foregroundColor(.ink)
+                HStack(alignment: .firstTextBaseline) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(s.title)
+                            .font(seekFont(21, .heavy))
+                            .foregroundColor(.ink)
+                        Text(s.blurb)
+                            .font(seekFont(14))
+                            .foregroundColor(.soft)
+                            .lineLimit(1)
+                    }
                     Spacer()
-                    Text(done ? "다 찾았어요 ★" : "\(n) / \(s.targets.count)")
-                        .font(seekFont(17))
-                        .foregroundColor(done ? Pal.orange : .soft)
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(done ? "다 찾았어요 ★" : "\(n) / \(s.targets.count)")
+                            .font(seekFont(17))
+                            .foregroundColor(done ? Pal.orange : .soft)
+                        Text(String(repeating: "★", count: max(1, min(3, s.difficulty))) + " 난이도")
+                            .font(seekFont(13))
+                            .foregroundColor(Pal.orange.opacity(0.9))
+                    }
                 }
             }
             .padding(12)
