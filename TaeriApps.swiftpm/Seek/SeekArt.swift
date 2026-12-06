@@ -970,4 +970,115 @@ enum Draw {
         }
         return (back, front)
     }
+
+    /// 원숭이. bananas면 손에 노란 바나나가 있어요.
+    static func monkey(bananas: Bool = false) -> Figure {
+        Figure(bananas ? 58 : 48, bananas ? 64 : 52) { ctx, t in
+            let tail = CGFloat(sin(t * 2.4)) * 7
+            let fur = Pal.c("#8b5a2b")
+            let face = Pal.c("#f3c48a")
+            ctx.limb(Sh.curve(-14, -18, -32, -8, -24 + tail, -38), fur, 4)
+            ctx.blob(Sh.oval(-8, -3, 4.2, 3), fur, 1.4)
+            ctx.blob(Sh.oval(7, -3, 4.2, 3), fur, 1.4)
+            ctx.blob(Sh.oval(-2, -16, 14, 12), fur)
+            ctx.limb(Sh.seg(-10, -18, -18, -7), fur, 3.4)
+            ctx.limb(Sh.seg(6, -20, 14, -32), fur, 3.4)
+            ctx.blob(Sh.circle(2, -38, 4.4), fur, 1.5)
+            ctx.blob(Sh.circle(17, -36, 4.4), fur, 1.5)
+            ctx.blob(Sh.circle(9, -32, 9.2), fur)
+            ctx.blob(Sh.circle(9, -30, 6.4), face, 1.6)
+            ctx.paint(Sh.circle(7, -31.5, 1.35), .seekInk)
+            ctx.paint(Sh.circle(12, -31.5, 1.35), .seekInk)
+            ctx.ink(Sh.smile(9.5, -27, 2.2), 1.2)
+            if bananas {
+                ctx.limb(Sh.curve(14, -30, 24, -48, 18, -34), Pal.yellow, 4.2)
+                ctx.limb(Sh.curve(14, -28, 28, -40, 22, -24), Pal.yellow, 4.2)
+                ctx.limb(Sh.curve(13, -26, 22, -22, 26, -30), Pal.yellow, 3.6)
+                ctx.blob(Sh.circle(16, -40, 2.2), Pal.c("#6aaa45"), 1.2)
+            }
+        }
+    }
+
+    static func snake() -> Figure {
+        Figure(84, 28) { ctx, t in
+            let w = CGFloat(sin(t * 3)) * 2.2
+            let g = Pal.c("#67a84a")
+            ctx.blob(Sh.oval(-26, -8, 15, 6.2), g)
+            ctx.blob(Sh.oval(-4, -14 + w, 14, 5.6), g)
+            ctx.blob(Sh.oval(16, -8 - w, 13, 5.6), g)
+            ctx.blob(Sh.circle(34, -13, 8), g)
+            ctx.paint(Sh.oval(-26, -7, 9, 2.4), Pal.c("#d7e7a1"))
+            ctx.paint(Sh.oval(-4, -12 + w, 8, 2), Pal.c("#d7e7a1"))
+            ctx.paint(Sh.circle(36, -15, 1.5), .seekInk)
+            ctx.ink(Sh.seg(41, -12, 48, -9), 1.6, Pal.red)
+            ctx.ink(Sh.seg(41, -12, 48, -15), 1.6, Pal.red)
+        }
+    }
+
+    static func panda() -> Figure {
+        Figure(52, 60) { ctx, _ in
+            let b = Pal.c("#2c2c2c")
+            ctx.blob(Sh.oval(-9, -4, 7, 4.5), b)
+            ctx.blob(Sh.oval(9, -4, 7, 4.5), b)
+            ctx.blob(Sh.oval(0, -20, 17, 16), .white)
+            ctx.blob(Sh.circle(-14, -24, 5.5), b, 1.8)
+            ctx.blob(Sh.circle(14, -24, 5.5), b, 1.8)
+            ctx.blob(Sh.circle(-13, -52, 6.5), b)
+            ctx.blob(Sh.circle(13, -52, 6.5), b)
+            ctx.blob(Sh.circle(0, -44, 14), .white)
+            ctx.blob(Sh.oval(-5.5, -46, 4.2, 5.2), b, 1.4)
+            ctx.blob(Sh.oval(5.5, -46, 4.2, 5.2), b, 1.4)
+            ctx.paint(Sh.circle(-5.5, -46, 1.4), .seekInk)
+            ctx.paint(Sh.circle(5.5, -46, 1.4), .seekInk)
+            ctx.blob(Sh.oval(0, -39, 3.2, 2.2), b, 1.3)
+            ctx.ink(Sh.smile(0, -36, 2.4), 1.3)
+        }
+    }
+
+    static func crocodile() -> Figure {
+        Figure(100, 32) { ctx, t in
+            let g = Pal.c("#4f8a3c")
+            let open = CGFloat(sin(t * 1.6)) * 3
+            ctx.blob(Sh.oval(-8, -10, 36, 8.5), g)
+            for i in 0..<4 {
+                let x = -30 + CGFloat(i) * 14
+                ctx.blob(Sh.poly([pt(x, -17), pt(x + 4, -24), pt(x + 8, -17)]), g, 1.4)
+            }
+            ctx.blob(Sh.poly([pt(20, -14), pt(46, -16), pt(44, -8), pt(20, -8)]), g, 1.8)
+            ctx.blob(Sh.poly([pt(22, -8), pt(44, -8 + open), pt(40, -3 + open), pt(22, -5)]), Pal.c("#d5e2b0"), 1.6)
+            ctx.paint(Sh.circle(30, -11, 1.1), .white)
+            ctx.paint(Sh.circle(36, -10, 1.1), .white)
+            ctx.blob(Sh.circle(36, -18, 3.6), .white, 1.4)
+            ctx.paint(Sh.circle(37, -18, 1.6), .seekInk)
+        }
+    }
+
+    static func nest() -> Figure {
+        Figure(44, 24) { ctx, _ in
+            ctx.blob(Sh.oval(0, -7, 20, 8), Pal.c("#c49255"))
+            ctx.ink(Sh.curve(-16, -8, -6, -16, 2, -8), 1.7, Pal.woodDark)
+            ctx.ink(Sh.curve(-4, -6, 8, -18, 16, -7), 1.7, Pal.woodDark)
+            ctx.blob(Sh.oval(-7, -13, 5.2, 7), Pal.cream, 1.6)
+            ctx.blob(Sh.oval(6, -14, 5.2, 7), .white, 1.6)
+            ctx.blob(Sh.oval(0, -17, 4.6, 6.4), Pal.c("#fff6e4"), 1.6)
+        }
+    }
+
+    /// 야자수. 잎이 살랑여요.
+    static func palm(_ h: CGFloat) -> Figure {
+        let w = h * 0.95
+        return Figure(w, h) { ctx, t in
+            let s = CGFloat(sin(t * 1.3)) * 4
+            ctx.limb(Sh.curve(0, 0, 8, -h * 0.4, 2, -h * 0.7), Pal.trunk, 8)
+            let top = -h * 0.7
+            for i in 0..<6 {
+                let a = -Double.pi + Double(i) / 5 * Double.pi
+                let x = CGFloat(cos(a)) * h * 0.46 + s
+                let y = top + CGFloat(sin(a)) * h * 0.18 - 6
+                ctx.limb(Sh.curve(2, top, x * 0.35, top - 18, x, y), Pal.leafDark, 4.2)
+            }
+            ctx.blob(Sh.circle(10, top + 12, 4.2), Pal.c("#6f4a2d"), 1.4)
+            ctx.blob(Sh.circle(-4, top + 14, 3.8), Pal.c("#6f4a2d"), 1.4)
+        }
+    }
 }

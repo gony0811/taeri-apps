@@ -4,7 +4,7 @@ import SwiftUI
 // 새 장소를 만들려면 아래처럼 SceneBuilder로 목표물 → 숨는 곳 → 꾸밈 순서로 놓고 `all`에 추가해요.
 
 enum SeekScenes {
-    static let all: [SeekScene] = [camp(), town(), winter()]
+    static let all: [SeekScene] = [camp(), town(), winter(), jungleGate(), jungle(), treetop()]
 
     // MARK: - 공통 도우미
 
@@ -107,6 +107,19 @@ enum SeekScenes {
                  }, .walk), pos: pt(1900, 990), scale: 0.78, motion: .walk(range: 140, speed: 20)))
         b.target("mushroom", "빨간 버섯", "큰 나무들 아래를 살펴봐요",
                  Sprite(fig: Draw.mushroom(Pal.red, dots: true), pos: pt(170, 1880), scale: 1.2))
+        b.target("scarfdog", "초록 목도리 강아지", "목도리 없는 강아지들 사이를 봐요",
+                 Sprite(fig: Draw.dog(Pal.c("#e0c9a6"), ear: Pal.c("#a0704a"), scarf: Pal.c("#4cb07a")),
+                        pos: pt(1100, 1760), motion: .walk(range: 70, speed: 18)))
+        b.target("yellowcap", "노란 모자 탐험가", "호수 오른쪽 흙길을 걷고 있어요",
+                 Sprite(fig: Draw.person(look {
+                     $0.top = Pal.c("#8d5f3c"); $0.hat = .cap(Pal.yellow); $0.bottom = Pal.c("#3d5a80"); $0.skin = Pal.skins[1]
+                 }, .walk), pos: pt(2480, 1040), motion: .walk(range: 80, speed: 16)))
+        b.add(Sprite(fig: Draw.log(84), pos: pt(500, 1320)))
+        b.target("logcat", "통나무 위 고양이", "쓰러진 통나무 위를 봐요",
+                 Sprite(fig: Draw.cat(.white), pos: pt(500, 1321), lift: 20))
+        b.hide("bush-snail", .bush(108, Pal.leafDark), at: pt(1620, 1860))
+        b.target("snail", "느린 달팽이", "아래쪽 열매 덤불을 눌러 봐요",
+                 Sprite(fig: Draw.snail(), pos: .zero), inside: "bush-snail")
 
         // 열어 볼 수 있는 곳 (빈 곳도 있어요)
         b.hide("tent2", .tent(Pal.c("#6a9fd8")), at: pt(1700, 800), decoy: Draw.mouse())
@@ -177,7 +190,7 @@ enum SeekScenes {
         }
 
         // 캠핑 온 사람들
-        b.scatter(36, in: CGRect(x: 0, y: 640, width: W, height: 1360), gap: 6, where: land) { r, p in crowdPerson(&r, p) }
+        b.scatter(48, in: CGRect(x: 0, y: 640, width: W, height: 1360), gap: 6, where: land) { r, p in crowdPerson(&r, p) }
 
         var tufts: [CGPoint] = []
         for _ in 0..<320 {
@@ -274,6 +287,19 @@ enum SeekScenes {
                  Sprite(fig: Draw.person(look {
                      $0.top = Pal.c("#e86f8a"); $0.hairStyle = .long; $0.hair = Pal.hairs[2]; $0.held = .book; $0.cheeks = true
                  }, .sit), pos: pt(2050, 1431), scale: 0.85))
+        b.target("redballoon", "빨간 풍선", "왼쪽 벤치 근처를 걸어요",
+                 Sprite(fig: Draw.person(look {
+                     $0.top = Pal.c("#6a7bd1"); $0.hairStyle = .short; $0.held = .balloon(Pal.red); $0.cheeks = true
+                 }, .walk), pos: pt(700, 1280), scale: 0.8, motion: .walk(range: 90, speed: 18)))
+        b.target("pinkumb", "분홍 우산", "분수 아래쪽을 천천히 걸어요",
+                 Sprite(fig: Draw.person(look {
+                     $0.top = Pal.c("#5b8def"); $0.dress = true; $0.hairStyle = .long; $0.hair = Pal.hairs[3]; $0.held = .umbrella(Pal.pink)
+                 }, .walk), pos: pt(1320, 1480), motion: .walk(range: 80, speed: 14)))
+        b.target("benchcat", "의자 위 하얀 고양이", "왼쪽에서 두 번째 의자를 봐요",
+                 Sprite(fig: Draw.cat(.white), pos: pt(950, 1431), lift: 34))
+        b.hide("box-mouse", .box, at: pt(2100, 1180))
+        b.target("boxmouse", "상자 속 생쥐", "가게 앞 나무 상자를 열어 봐요",
+                 Sprite(fig: Draw.mouse(), pos: .zero), inside: "box-mouse")
 
         // 열어 볼 수 있는 곳
         b.hide("door1", .door(doors[1].1), at: doors[1].0, decoy: Draw.cat(Pal.c("#4a4a4a")))
@@ -429,6 +455,18 @@ enum SeekScenes {
         b.hide("igloo", .igloo, at: pt(2700, 1150), occScale: 0.75)
         b.target("polarbear", "이글루 속 북극곰", "얼음집 입구를 눌러 봐요",
                  Sprite(fig: Draw.bear(.white), pos: .zero), inside: "igloo")
+        b.target("yellowhat", "노란 모자 아이", "오두막 앞 눈길에 서 있어요",
+                 Sprite(fig: Draw.person(look {
+                     $0.top = Pal.c("#5b8def"); $0.bottom = Pal.c("#3d5a80"); $0.hat = .beanie(Pal.yellow)
+                     $0.scarf = Pal.blue; $0.cheeks = true; $0.hairStyle = .short
+                 }, .wave), pos: pt(1100, 980), scale: 0.78))
+        b.target("treebird", "트리 위 빨간 새", "크리스마스 트리 위쪽 가지를 봐요",
+                 Sprite(fig: Draw.bird(Pal.red, flying: false), pos: pt(1500, 1001), scale: 1.35, lift: 200))
+        b.hide("gift-rabbit", .gift(Pal.pink), at: pt(1260, 1045))
+        b.target("giftrabbit", "선물 속 토끼", "트리에서 조금 떨어진 분홍 선물을 열어요",
+                 Sprite(fig: Draw.rabbit(.white), pos: .zero, scale: 0.42), inside: "gift-rabbit")
+        b.target("scarfedcat", "빨간 목도리 고양이", "순록들보다 왼쪽 눈밭이에요",
+                 Sprite(fig: Draw.cat(Pal.c("#d7d7d7"), scarf: Pal.red), pos: pt(1980, 1680), flip: true))
 
         // 열어 볼 수 있는 곳
         b.hide("door0", .door(doors[0].1), at: doors[0].0, decoy: Draw.cat(Pal.c("#f2a65a"), scarf: Pal.red))
@@ -482,7 +520,7 @@ enum SeekScenes {
             Sprite(fig: Draw.bird(r.pick([Pal.c("#d84a3a"), Pal.c("#8a6a52")]), flying: true), pos: p,
                    motion: .fly(range: r.r(150, 300), speed: r.r(50, 80)), phase: r.unit())
         }
-        b.scatter(26, in: CGRect(x: 0, y: 760, width: W, height: 1240), gap: 6, where: land) { r, p in crowdPerson(&r, p, winter: true) }
+        b.scatter(36, in: CGRect(x: 0, y: 760, width: W, height: 1240), gap: 6, where: land) { r, p in crowdPerson(&r, p, winter: true) }
 
         // 배경: 산·눈 그늘·눈송이
         var shades: [(CGPoint, CGFloat)] = []
@@ -524,6 +562,314 @@ enum SeekScenes {
                 ctx.fill(Sh.circle(x, y, f.2), with: .color(.white))
                 ctx.stroke(Sh.circle(x, y, f.2), with: .color(Pal.c("#b9cfe0")), lineWidth: 1)
             }
+        })
+    }
+
+    // MARK: - 4. 정글 입구
+
+    static func jungleGate() -> SeekScene {
+        let W: CGFloat = 3000
+        let H: CGFloat = 2000
+        let b = SceneBuilder(seed: 59, size: CGSize(width: W, height: H))
+        let pond = pt(1960, 1240)
+        let prx: CGFloat = 300
+        let pry: CGFloat = 130
+        func inPond(_ p: CGPoint, _ m: CGFloat = 0) -> Bool {
+            let dx = (p.x - pond.x) / (prx + m)
+            let dy = (p.y - pond.y) / (pry + m)
+            return dx * dx + dy * dy < 1
+        }
+        func clearing(_ p: CGPoint) -> Bool {
+            let dx = (p.x - 1400) / 980
+            let dy = (p.y - 1280) / 620
+            return dx * dx + dy * dy < 1 && !inPond(p, 40)
+        }
+
+        b.add(Sprite(fig: Draw.palm(210), pos: pt(380, 1680)))
+        b.target("parrot", "빨간 앵무새", "왼쪽 야자수 꼭대기에 앉아 있어요",
+                 Sprite(fig: Draw.bird(Pal.red, flying: false), pos: pt(380, 1681), scale: 1.3, lift: 150))
+        b.target("taeri", "태리", "빈터 한가운데에서 손을 흔들어요",
+                 Sprite(fig: Draw.person(Looks.taeri, .wave), pos: pt(1180, 1500), scale: 0.85))
+        b.target("bananam", "바나나 원숭이", "빈 손인 원숭이들 사이에 있어요",
+                 Sprite(fig: Draw.monkey(bananas: true), pos: pt(1500, 1680), motion: .walk(range: 50, speed: 14)))
+        b.hide("bush-snake", .bush(120, Pal.leafDark), at: pt(760, 1180))
+        b.target("snake", "초록 뱀", "입구 왼쪽 덤불을 눌러 봐요",
+                 Sprite(fig: Draw.snake(), pos: .zero, scale: 0.85), inside: "bush-snake")
+        b.hide("tent-nap", .tent(Pal.c("#d7c39a")), at: pt(1680, 1040))
+        b.target("napper", "낮잠 탐험가", "베이지색 텐트 안에서 자고 있어요",
+                 Sprite(fig: Draw.sleeper(Pal.c("#6a7bd1")), pos: .zero), inside: "tent-nap")
+        b.target("panda", "대숲 판다", "오른쪽 키 큰 풀 아래에 앉았어요",
+                 Sprite(fig: Draw.panda(), pos: pt(2580, 1560)))
+        b.add(Sprite(fig: Draw.lilypad(), pos: pond))
+        b.target("frog", "연잎 개구리", "작은 연못 한가운데예요",
+                 Sprite(fig: Draw.frog(), pos: pt(pond.x, pond.y + 1), lift: 3))
+        b.target("lantern", "등불 탐험가", "빈터 아래쪽을 걷고 있어요",
+                 Sprite(fig: Draw.person(look {
+                     $0.top = Pal.c("#c4a36a"); $0.bottom = Pal.c("#5a4a42"); $0.hat = .cap(Pal.c("#efe2a8"))
+                     $0.held = .lantern; $0.skin = Pal.skins[2]
+                 }, .walk), pos: pt(1680, 1760), motion: .walk(range: 70, speed: 16)))
+
+        b.hide("bush2", .bush(100, Pal.leaf), at: pt(1040, 980), decoy: Draw.mouse())
+        b.hide("bush3", .bush(110, Pal.leafLight), at: pt(2360, 1080), decoy: Draw.snail())
+        b.hide("tent2", .tent(Pal.c("#6a9fd8")), at: pt(1320, 980))
+
+        b.scatter(3, in: CGRect(x: 1280, y: 1500, width: 520, height: 280), gap: 8, where: { clearing($0) }) { r, p in
+            Sprite(fig: Draw.monkey(), pos: p, flip: r.chance(0.5), motion: .hop, phase: r.unit(), pokable: true)
+        }
+        b.scatter(16, in: CGRect(x: 0, y: 520, width: W, height: 1480), gap: 10, where: { !clearing($0) && !inPond($0, 20) && $0.y > 560 }) { r, p in
+            if r.chance(0.55) { return Sprite(fig: Draw.palm(r.r(160, 230)), pos: p) }
+            return randomTree(&r, p)
+        }
+        b.scatter(18, in: CGRect(x: 700, y: 900, width: 1500, height: 900), gap: 0, where: { clearing($0) }) { r, p in
+            Sprite(fig: Draw.flowers([r.pick([Pal.pink, Pal.yellow, Pal.c("#ffffff"), Pal.orange])]), pos: p)
+        }
+        b.scatter(14, in: CGRect(x: 80, y: 700, width: W - 160, height: 1200), gap: 6, where: { clearing($0) }) { r, p in
+            crowdPerson(&r, p)
+        }
+        b.scatter(5, in: CGRect(x: 0, y: 200, width: W, height: 360), gap: 0) { r, p in
+            Sprite(fig: Draw.bird(r.pick([Pal.c("#a0704a"), Pal.leafDark, Pal.blue]), flying: true), pos: p,
+                   motion: .fly(range: r.r(140, 260), speed: r.r(46, 70)), phase: r.unit())
+        }
+
+        var tufts: [CGPoint] = []
+        for _ in 0..<180 {
+            let p = pt(b.rng.r(0, W), b.rng.r(500, H))
+            if !inPond(p, 10) { tufts.append(p) }
+        }
+        let cloudList: [(CGFloat, CGFloat, CGFloat)] = [(240, 120, 1.1), (980, 180, 0.9), (1700, 100, 1.3), (2500, 170, 1.0)]
+
+        return b.build(id: "jungle-gate", title: "정글 입구", start: pt(1400, 1300), background: { ctx, t, vis in
+            ctx.fill(Path(CGRect(x: 0, y: 0, width: W, height: 520)),
+                     with: .linearGradient(Gradient(colors: [Pal.c("#b7e3f6"), Pal.c("#e7f8e4")]), startPoint: .zero, endPoint: pt(0, 520)))
+            clouds(ctx, t, W, cloudList)
+            ctx.fill(Path(CGRect(x: 0, y: 480, width: W, height: H - 480)), with: .color(Pal.c("#b6dd8c")))
+            ctx.ink(Sh.seg(0, 480, W, 480), 2.4)
+            ctx.blob(Sh.oval(pond.x, pond.y, prx, pry), Pal.water, 3)
+            ctx.ink(Sh.oval(pond.x, pond.y + 4, prx - 24, pry - 16), 2, Pal.waterDark.opacity(0.6))
+            for i in 0..<10 {
+                let x = 2320 + CGFloat(i) * 62
+                ctx.blob(Sh.rect(x, 980, 10, 620, 4), Pal.c("#7cb86a"), 1.6)
+                ctx.blob(Sh.oval(x + 4, 1000, 22, 8), Pal.leaf, 1.4)
+            }
+            let tv = vis.insetBy(dx: -20, dy: -20)
+            for p in tufts where tv.contains(p) { tuft(ctx, p, Pal.c("#6ea85a")) }
+        })
+    }
+
+    // MARK: - 5. 울창한 정글
+
+    static func jungle() -> SeekScene {
+        let W: CGFloat = 3000
+        let H: CGFloat = 2000
+        let b = SceneBuilder(seed: 71, size: CGSize(width: W, height: H))
+        func riverY(_ x: CGFloat) -> CGFloat { 1040 + CGFloat(sin(Double(x / 450))) * 120 }
+        func inRiver(_ p: CGPoint, _ m: CGFloat = 0) -> Bool {
+            abs(p.y - riverY(p.x)) < 82 + m && p.x > 40 && p.x < W - 40
+        }
+        func onPath(_ p: CGPoint) -> Bool { abs(p.y - 1640) < 64 && p.x > 80 && p.x < W - 80 }
+        func land(_ p: CGPoint) -> Bool { p.y > 500 && !inRiver(p, 24) && !onPath(p) }
+
+        b.add(Sprite(fig: Draw.tree(78, Pal.leafDark), pos: pt(460, 860)))
+        b.target("climber", "나무에 오른 아이", "강 건너 큰 나무 꼭대기를 봐요",
+                 Sprite(fig: Draw.person(look {
+                     $0.top = Pal.c("#e86f8a"); $0.hairStyle = .short; $0.cheeks = true; $0.bottom = Pal.c("#3d5a80")
+                 }, .wave), pos: pt(460, 861), scale: 0.62, lift: 155))
+        b.add(Sprite(fig: Draw.palm(190), pos: pt(1720, 820)))
+        b.target("parrot", "빨간 앵무새", "강 위 야자수에 빨간 새 한 마리",
+                 Sprite(fig: Draw.bird(Pal.red, flying: false), pos: pt(1720, 821), scale: 1.25, lift: 136))
+        b.target("taeri", "태리", "아래 흙길에서 손을 흔들어요",
+                 Sprite(fig: Draw.person(Looks.taeri, .wave), pos: pt(560, 1640), scale: 0.82))
+        b.target("bananam", "바나나 원숭이", "빈손 원숭이 사이에 바나나를 들고 있어요",
+                 Sprite(fig: Draw.monkey(bananas: true), pos: pt(1240, 1420), motion: .walk(range: 60, speed: 16)))
+        b.target("panda", "숨은 판다", "오른쪽 대나무 숲 아래를 살펴봐요",
+                 Sprite(fig: Draw.panda(), pos: pt(2680, 1760)))
+        b.hide("bush-snake", .bush(124, Pal.leafDark), at: pt(880, 1840))
+        b.target("snake", "덤불 속 뱀", "길 아래 짙은 덤불을 눌러 봐요",
+                 Sprite(fig: Draw.snake(), pos: .zero, scale: 0.82), inside: "bush-snake")
+        b.hide("tent-nap", .tent(Pal.c("#d7c39a")), at: pt(1860, 1460), occScale: 0.85)
+        b.target("napper", "낮잠 탐험가", "베이지 텐트 안에서 쿨쿨 자요",
+                 Sprite(fig: Draw.sleeper(Pal.c("#5aa6a0")), pos: .zero), inside: "tent-nap")
+        b.target("nest", "알 둥지", "왼쪽 풀숲의 작은 둥지예요",
+                 Sprite(fig: Draw.nest(), pos: pt(280, 1360), scale: 1.35))
+        let croc = pt(1540, riverY(1540))
+        b.target("croc", "빙글 악어", "구불구불한 강물 한가운데",
+                 Sprite(fig: Draw.crocodile(), pos: croc, motion: .walk(range: 70, speed: 12)))
+        let pad = pt(2140, riverY(2140))
+        b.add(Sprite(fig: Draw.lilypad(), pos: pad))
+        b.target("frog", "연잎 개구리", "강 오른쪽 연잎 위예요",
+                 Sprite(fig: Draw.frog(), pos: pt(pad.x, pad.y + 1), lift: 3))
+        b.target("lantern", "등불 탐험가", "흙길을 따라 등불을 들고 걸어요",
+                 Sprite(fig: Draw.person(look {
+                     $0.top = Pal.c("#c4a36a"); $0.bottom = Pal.c("#5a4a42"); $0.hat = .cap(Pal.c("#efe2a8")); $0.held = .lantern
+                 }, .walk), pos: pt(2280, 1640), motion: .walk(range: 110, speed: 16)))
+        b.hide("box-mouse", .box, at: pt(2460, 1560))
+        b.target("boxmouse", "짐 상자 생쥐", "대나무 앞 상자를 열어 봐요",
+                 Sprite(fig: Draw.mouse(), pos: .zero), inside: "box-mouse")
+
+        b.hide("bush2", .bush(100, Pal.leaf), at: pt(640, 1500), decoy: Draw.mouse())
+        b.hide("bush3", .bush(110, Pal.leafLight), at: pt(1320, 1760), decoy: Draw.snail())
+        b.hide("bush4", .bush(105, Pal.leafDark), at: pt(2060, 1820))
+        b.hide("tent2", .tent(Pal.c("#6a9fd8")), at: pt(1080, 1500), decoy: Draw.bird(Pal.c("#8a8a8a"), flying: false))
+        b.hide("tent3", .tent(Pal.c("#8bc34a")), at: pt(2620, 1280))
+
+        b.scatter(7, in: CGRect(x: 900, y: 1280, width: 900, height: 280), gap: 8, where: land) { r, p in
+            Sprite(fig: Draw.monkey(), pos: p, flip: r.chance(0.5),
+                   motion: r.chance(0.5) ? .hop : .walk(range: 40, speed: 14), phase: r.unit(), pokable: true)
+        }
+        b.scatter(28, in: CGRect(x: 0, y: 520, width: 2300, height: 220), gap: -8, where: land) { r, p in
+            Sprite(fig: Draw.palm(r.r(150, 220)), pos: p)
+        }
+        b.scatter(36, in: CGRect(x: 0, y: 700, width: 2300, height: 1250), gap: 18, where: land) { r, p in
+            if r.chance(0.4) { return Sprite(fig: Draw.palm(r.r(140, 200)), pos: p) }
+            return randomTree(&r, p)
+        }
+        b.scatter(22, in: CGRect(x: 0, y: 700, width: 2300, height: 1250), gap: 8, where: land) { r, p in
+            Sprite(fig: Draw.bush(r.r(64, 100), r.pick([Pal.leaf, Pal.leafDark, Pal.leafLight])), pos: p)
+        }
+        b.scatter(8, in: CGRect(x: 120, y: 900, width: 2500, height: 360), gap: 4, where: { inRiver($0, -30) }) { r, p in
+            Sprite(fig: Draw.duck(r.chance(0.15) ? Pal.c("#f6e27a") : .white), pos: p,
+                   motion: .walk(range: r.r(24, 50), speed: r.r(8, 12)), phase: r.unit(), pokable: true)
+        }
+        b.scatter(30, in: CGRect(x: 40, y: 1100, width: W - 80, height: 860), gap: 6, where: land) { r, p in crowdPerson(&r, p) }
+        b.scatter(6, in: CGRect(x: 0, y: 180, width: W, height: 360), gap: 0) { r, p in
+            Sprite(fig: Draw.bird(r.pick([Pal.pink, Pal.yellow, Pal.c("#a0704a")]), flying: true), pos: p,
+                   motion: .fly(range: r.r(160, 280), speed: r.r(48, 74)), phase: r.unit())
+        }
+        b.scatter(16, in: CGRect(x: 200, y: 1700, width: 2000, height: 260), gap: 0, where: land) { r, p in
+            Sprite(fig: Draw.flowers([r.pick([Pal.pink, Pal.orange, Pal.c("#ffffff")])]), pos: p)
+        }
+
+        var tufts: [CGPoint] = []
+        for _ in 0..<240 {
+            let p = pt(b.rng.r(0, W), b.rng.r(500, H))
+            if !inRiver(p, 10) { tufts.append(p) }
+        }
+        var river = Path()
+        river.move(to: pt(-80, riverY(-80)))
+        for i in 0...70 {
+            let x = -80 + CGFloat(i) / 70 * (W + 160)
+            river.addLine(to: pt(x, riverY(x)))
+        }
+        var dirt = Path()
+        dirt.move(to: pt(-40, 1660))
+        dirt.addCurve(to: pt(W + 40, 1620), control1: pt(900, 1560), control2: pt(1900, 1740))
+        let vines: [CGFloat] = [180, 620, 1100, 1540, 1980, 2860]
+        let cloudList: [(CGFloat, CGFloat, CGFloat)] = [(300, 90, 1.0), (1200, 150, 1.2), (2100, 80, 0.85)]
+
+        return b.build(id: "jungle", title: "울창한 정글", start: pt(1400, 1400), background: { ctx, t, vis in
+            ctx.fill(Path(CGRect(x: 0, y: 0, width: W, height: 460)),
+                     with: .linearGradient(Gradient(colors: [Pal.c("#9fd4ef"), Pal.c("#d7f0c8")]), startPoint: .zero, endPoint: pt(0, 460)))
+            clouds(ctx, t, W, cloudList)
+            ctx.fill(Path(CGRect(x: 0, y: 430, width: W, height: H - 430)), with: .color(Pal.c("#8ec96b")))
+            ctx.ink(Sh.seg(0, 430, W, 430), 2.4)
+            for i in 0..<14 {
+                let x = 2140 + CGFloat(i) * 58
+                ctx.blob(Sh.rect(x, 520, 9, 1280, 4), Pal.c("#6eaf5c"), 1.5)
+                ctx.blob(Sh.oval(x + 4, 560 + CGFloat(i % 3) * 30, 20, 7), Pal.leafDark, 1.3)
+            }
+            ctx.stroke(river, with: .color(Pal.water), style: StrokeStyle(lineWidth: 168, lineCap: .round, lineJoin: .round))
+            ctx.stroke(river, with: .color(Pal.waterDark.opacity(0.55)), style: StrokeStyle(lineWidth: 10, lineCap: .round))
+            let sway = CGFloat(sin(t)) * 10
+            for (i, vx) in vines.enumerated() {
+                ctx.ink(Sh.curve(vx, 400, vx + 30 + sway, 780, vx - 16, 1180 + CGFloat(i % 3) * 40), 3.2, Pal.leafDark)
+            }
+            ctx.stroke(dirt, with: .color(Pal.dirt), style: StrokeStyle(lineWidth: 74, lineCap: .round))
+            ctx.ink(dirt, 2.2, Pal.c("#d3bb8c"))
+            let tv = vis.insetBy(dx: -20, dy: -20)
+            for p in tufts where tv.contains(p) { tuft(ctx, p, Pal.c("#5f9a49")) }
+        })
+    }
+
+    // MARK: - 6. 나무 위 산책로
+
+    static func treetop() -> SeekScene {
+        let W: CGFloat = 3000
+        let H: CGFloat = 2000
+        let b = SceneBuilder(seed: 83, size: CGSize(width: W, height: H))
+        let high: CGFloat = 760
+        let mid: CGFloat = 1160
+        let low: CGFloat = 1580
+
+        b.target("taeri", "태리", "가장 높은 다리에서 손을 흔들어요",
+                 Sprite(fig: Draw.person(Looks.taeri, .wave), pos: pt(720, high), scale: 0.82))
+        b.target("lantern", "등불 탐험가", "높은 다리 오른쪽을 걸어요",
+                 Sprite(fig: Draw.person(look {
+                     $0.top = Pal.c("#c4a36a"); $0.bottom = Pal.c("#5a4a42"); $0.hat = .cap(Pal.c("#efe2a8")); $0.held = .lantern
+                 }, .walk), pos: pt(2100, high), motion: .walk(range: 80, speed: 15)))
+        b.target("flagkid", "깃발 든 아이", "높은 다리 맨 끝이에요",
+                 Sprite(fig: Draw.person(look {
+                     $0.top = Pal.c("#f39a3d"); $0.hairStyle = .spiky; $0.held = .flag(Pal.c("#4cb07a")); $0.cheeks = true
+                 }), pos: pt(2680, high), scale: 0.78))
+        b.target("bananam", "바나나 원숭이", "가운데 다리, 빈손 원숭이 사이",
+                 Sprite(fig: Draw.monkey(bananas: true), pos: pt(980, mid)))
+        b.hide("bush-snake", .bush(112, Pal.leafDark), at: pt(1680, mid))
+        b.target("snake", "다리 위 뱀", "가운데 다리의 덤불을 눌러 봐요",
+                 Sprite(fig: Draw.snake(), pos: .zero, scale: 0.8), inside: "bush-snake")
+        b.target("nest", "나뭇가지 둥지", "가운데 다리에 놓인 작은 둥지",
+                 Sprite(fig: Draw.nest(), pos: pt(2260, mid), scale: 1.3))
+        b.add(Sprite(fig: Draw.bench(), pos: pt(1240, low)))
+        b.target("reader", "책 읽는 아이", "아래 다리 의자에 앉았어요",
+                 Sprite(fig: Draw.person(look {
+                     $0.top = Pal.c("#9b6fd6"); $0.hairStyle = .long; $0.hair = Pal.hairs[2]; $0.held = .book; $0.cheeks = true
+                 }, .sit), pos: pt(1240, low + 1), scale: 0.82))
+        b.hide("tent-nap", .tent(Pal.c("#d7c39a")), at: pt(1980, low), occScale: 0.8)
+        b.target("napper", "나무집 낮잠", "아래 다리의 베이지 텐트를 열어요",
+                 Sprite(fig: Draw.sleeper(Pal.c("#6a7bd1")), pos: .zero), inside: "tent-nap")
+        b.add(Sprite(fig: Draw.palm(200), pos: pt(520, low)))
+        b.target("parrot", "야자수 앵무새", "아래 다리 왼쪽 야자수 꼭대기",
+                 Sprite(fig: Draw.bird(Pal.red, flying: false), pos: pt(520, low + 1), scale: 1.25, lift: 142))
+        b.target("panda", "나뭇잎 판다", "아래 다리 끝, 숲 속에 앉았어요",
+                 Sprite(fig: Draw.panda(), pos: pt(2620, low)))
+        b.target("ropeCat", "줄 위의 고양이", "가운데 다리 기둥 옆이에요",
+                 Sprite(fig: Draw.cat(Pal.c("#f2a65a")), pos: pt(640, mid), flip: true))
+
+        b.hide("bush2", .bush(100, Pal.leaf), at: pt(1480, high), decoy: Draw.mouse())
+        b.hide("bush3", .bush(100, Pal.leafLight), at: pt(860, low), decoy: Draw.snail())
+        b.hide("tent2", .tent(Pal.c("#8bc34a")), at: pt(2360, low))
+
+        b.scatter(4, in: CGRect(x: 1100, y: mid - 6, width: 700, height: 14), gap: 10) { r, p in
+            Sprite(fig: Draw.monkey(), pos: p, flip: r.chance(0.5), motion: .hop, phase: r.unit(), pokable: true)
+        }
+        for y in [high, mid, low] {
+            b.scatter(12, in: CGRect(x: 180, y: y - 6, width: 2600, height: 14), gap: 8) { r, p in crowdPerson(&r, p) }
+        }
+        b.scatter(5, in: CGRect(x: 0, y: 180, width: W, height: 420), gap: 0) { r, p in
+            Sprite(fig: Draw.bird(r.pick([Pal.c("#a0704a"), Pal.blue, Pal.c("#8a8a8a")]), flying: true), pos: p,
+                   motion: .fly(range: r.r(180, 320), speed: r.r(50, 80)), phase: r.unit())
+        }
+        b.scatter(8, in: CGRect(x: 200, y: low + 40, width: 2600, height: 80), gap: 4) { _, p in
+            Sprite(fig: Draw.bush(70, Pal.leafDark), pos: p)
+        }
+
+        let cloudList: [(CGFloat, CGFloat, CGFloat)] = [(200, 140, 1.2), (900, 220, 0.9), (1600, 110, 1.35), (2400, 200, 1.05)]
+        let trunks: [CGFloat] = [160, 520, 900, 1280, 1660, 2040, 2420, 2780]
+
+        return b.build(id: "treetop", title: "나무 위 산책로", start: pt(1500, mid), background: { ctx, t, _ in
+            ctx.fill(Path(CGRect(x: 0, y: 0, width: W, height: H)),
+                     with: .linearGradient(Gradient(colors: [Pal.c("#b9e2f8"), Pal.c("#e7f6e0")]), startPoint: .zero, endPoint: pt(0, H)))
+            clouds(ctx, t, W, cloudList)
+            ctx.merged([Sh.oval(400, 1860, 520, 160), Sh.oval(1200, 1900, 640, 180), Sh.oval(2100, 1860, 700, 170),
+                        Sh.oval(2800, 1920, 480, 150)], Pal.c("#3f8f45"), 2)
+            for x in trunks {
+                ctx.blob(Sh.rect(x, 280, 34, 1620, 10), Pal.c("#8d6240"))
+                ctx.blob(Sh.circle(x + 16, 260, 70), Pal.leaf, 2)
+                ctx.blob(Sh.circle(x - 30, 340, 54), Pal.leafDark, 2)
+                ctx.blob(Sh.circle(x + 64, 330, 50), Pal.leafLight, 2)
+            }
+            let walks: [(CGFloat, CGFloat, CGFloat)] = [(140, high, 2720), (240, mid, 2540), (100, low, 2780)]
+            for (x, y, w) in walks {
+                var post: CGFloat = x + 80
+                while post < x + w {
+                    ctx.ink(Sh.seg(post, y + 16, post, 1960), 5, Pal.woodDark)
+                    post += 360
+                }
+                ctx.blob(Sh.rect(x, y, w, 18, 4), Pal.wood)
+                ctx.ink(Sh.seg(x, y + 8, x + w, y + 8), 1.4, Pal.woodDark)
+            }
+            ctx.ink(Sh.curve(1500, high + 16, 1560, (high + mid) / 2 + 40, 1620, mid), 3, Pal.c("#c4a36a"))
+            ctx.ink(Sh.curve(1540, high + 16, 1600, (high + mid) / 2 + 30, 1660, mid), 3, Pal.c("#c4a36a"))
+            ctx.ink(Sh.curve(900, mid + 16, 980, (mid + low) / 2 + 36, 1040, low), 3, Pal.c("#c4a36a"))
+            ctx.ink(Sh.curve(940, mid + 16, 1020, (mid + low) / 2 + 28, 1080, low), 3, Pal.c("#c4a36a"))
         })
     }
 }
