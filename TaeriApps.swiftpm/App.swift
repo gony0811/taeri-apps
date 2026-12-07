@@ -140,7 +140,7 @@ struct HomeView: View {
     }
 
     var body: some View {
-        // 시안 A: 가로 패럴랙스 열차 런처 (`TrainHome.swift`)
+        // 시안 D: 플레이매트 지도형 런처 (`TrainHome.swift`)
         if forceWideDemo {
             GeometryReader { geo in
                 let scale = min(geo.size.width / 1180, geo.size.height / 820)
