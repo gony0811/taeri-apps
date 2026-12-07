@@ -1,6 +1,6 @@
 # 태리의 놀이터
 
-태리를 위한 iPad 놀이 모음 앱이에요. 앱을 켜면 놀이를 고를 수 있어요. (iPad A16 기준, 가로·세로 모두 지원)
+태리를 위한 iPad 놀이 모음 앱이에요. 홈은 태리가 탄 기차를 옆으로 밀며 칸(놀이)을 고르는 화면이에요. (iPad A16 기준, 가로·세로 모두 지원)
 
 ## 놀이
 - **색칠공부** — [taeri-coloring](../taeri-coloring)의 색칠공부를 그대로 옮겨 왔어요 (`TaeriApps.swiftpm/Coloring/`).
@@ -24,7 +24,8 @@
 Mac에서는 Xcode로 `TaeriApps.swiftpm`을 열어 실행할 수 있어요.
 
 ## 고치는 곳
-- 새 놀이 추가: `App.swift`의 `PlayKind`에 한 줄 + `RootView`에 화면 연결
+- 홈(기차 런처): `TrainHome.swift` — 칸은 `PlayKind.allCases`를 따라가요
+- 새 놀이 추가: `App.swift`의 `PlayKind`에 한 줄 + `RootView`에 화면 연결 (홈 칸은 자동 추가)
 - 새 장소 추가: `Seek/SeekScenes.swift`에 함수를 만들고 `all`에 추가
 - 그림 그리기 도구·저장: `Drawing/DrawingStore.swift`, 화면은 `Drawing/DrawingView.swift`
 - 색칠 그림을 바꿨다면: taeri-coloring에서 `node tools/make-swift-pictures.js` 실행 후

@@ -68,7 +68,8 @@ enum PlayKind: String, CaseIterable, Identifiable {
 
 struct RootView: View {
     // 실행 인자 `-startPlay seek` 로 바로 놀이를 열 수 있어요 (시험용)
-    @State private var current: PlayKind? = UserDefaults.standard.string(forKey: "startPlay").flatMap(PlayKind.init(rawValue:))
+    @State private var current: PlayKind? = ProcessInfo.processInfo.environment["startPlay"].flatMap(PlayKind.init(rawValue:))
+        ?? UserDefaults.standard.string(forKey: "startPlay").flatMap(PlayKind.init(rawValue:))
 
     var body: some View {
         ZStack {
@@ -133,102 +134,27 @@ struct HomeButton: View {
 struct HomeView: View {
     let open: (PlayKind) -> Void
 
-    var body: some View {
-        GeometryReader { geo in
-            let wide = geo.size.width > geo.size.height
-            ZStack {
-                Color.deskBG.ignoresSafeArea()
-                HomeDecor().ignoresSafeArea().allowsHitTesting(false)
-                VStack(spacing: wide ? 28 : 40) {
-                    (Text("태리").foregroundColor(.crayon) + Text("의 놀이터").foregroundColor(.ink))
-                        .font(.system(size: 64, weight: .heavy, design: .rounded))
-                    Text("무엇을 하고 놀까?")
-                        .font(.system(size: 26, weight: .bold, design: .rounded))
-                        .foregroundColor(.soft)
-                    let tiles = ForEach(PlayKind.allCases) { kind in
-                        PlayTile(kind: kind) { open(kind) }
-                    }
-                    if wide {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 28) { tiles }
-                                .padding(.horizontal, 8)
-                        }
-                    } else {
-                        ScrollView(showsIndicators: false) {
-                            VStack(spacing: 24) { tiles }
-                        }
-                    }
-                }
-                .padding(32)
-            }
-        }
+    /// 시뮬레이터에서 가로 레이아웃을 찍을 때: `-forceWideHome`
+    private var forceWideDemo: Bool {
+        ProcessInfo.processInfo.arguments.contains("-forceWideHome")
     }
-}
-
-struct PlayTile: View {
-    let kind: PlayKind
-    let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            VStack(spacing: 16) {
+        // 시안 A: 가로 패럴랙스 열차 런처 (`TrainHome.swift`)
+        if forceWideDemo {
+            GeometryReader { geo in
+                let scale = min(geo.size.width / 1180, geo.size.height / 820)
                 ZStack {
-                    Circle().fill(Color.white.opacity(0.95))
-                    if let name = kind.tileImage {
-                        Image(name)
-                            .resizable()
-                            .interpolation(.high)
-                            .scaledToFit()
-                            .padding(18)
-                            .accessibilityHidden(true)
-                    } else {
-                        Image(systemName: kind.symbol)
-                            .font(.system(size: 64, weight: .bold))
-                            .foregroundColor(kind.color)
-                    }
+                    Color(hex: "#2b211c").ignoresSafeArea()
+                    TrainHomeView(open: open, forceWide: true)
+                        .frame(width: 1180, height: 820)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .scaleEffect(scale)
                 }
-                .frame(width: 130, height: 130)
-                Text(kind.title)
-                    .font(.system(size: 34, weight: .heavy, design: .rounded))
-                    .foregroundColor(.white)
-                Text(kind.subtitle)
-                    .font(.system(size: 18, weight: .bold, design: .rounded))
-                    .foregroundColor(.white.opacity(0.9))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .frame(width: 340, height: 320)
-            .background(RoundedRectangle(cornerRadius: 36, style: .continuous).fill(kind.color))
-            .background(RoundedRectangle(cornerRadius: 36, style: .continuous).fill(kind.shade).offset(y: 8))
-        }
-        .buttonStyle(TileStyle())
-        .accessibilityLabel(kind.title)
-    }
-}
-
-struct TileStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.95 : 1)
-            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
-    }
-}
-
-/// 처음 화면 바탕에 흩어진 작은 별·동그라미
-struct HomeDecor: View {
-    var body: some View {
-        Canvas { ctx, size in
-            var r = SeededRNG(seed: 7)
-            let colors = GameStore.pencils.map { Color(hex: $0.hex) }
-            for i in 0..<36 {
-                let x = r.r(0, size.width)
-                let y = r.r(0, size.height)
-                let s = r.r(8, 22)
-                let c = colors[i % colors.count].opacity(0.35)
-                if i % 3 == 0 {
-                    ctx.fill(Sh.star(x, y, s, s * 0.45), with: .color(c))
-                } else {
-                    ctx.fill(Sh.circle(x, y, s * 0.5), with: .color(c))
-                }
-            }
+        } else {
+            TrainHomeView(open: open)
         }
     }
 }
